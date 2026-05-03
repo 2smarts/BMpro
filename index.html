@@ -1,1 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2SMARTS Accounting</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface2: #F1F5F9;
+  --surface3: #E2E8F0;
+  --border: #E2E8F0;
+  --border2: #CBD5E1;
+  --primary: #2563EB;
+  --primary-h: #1D4ED8;
+  --primary-tint: #EFF6FF;
+  --danger: #DC2626;
+  --danger-tint: #FEF2F2;
+  --success: #16A34A;
+  --success-tint: #F0FDF4;
+  --warning: #D97706;
+  --warning-tint: #FFFBEB;
+  --text: #1E293B;
+  --text2: #64748B;
+  --text3: #94A3B8;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+}
 
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0; padding: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#shell { max-width: 650px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 20px; }
+
+/* TITLE BAR */
+.title-bar {
+  background: var(--surface);
+  border-bottom: 3px solid var(--primary);
+  padding: 14px 18px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.title-bar .brand {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.title-bar .module {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2px;
+}
+.title-bar .period {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 500;
+  margin-top: 3px;
+}
+
+/* NAV ROW */
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  justify-content: center;
+  position: sticky;
+  top: 85px;
+  z-index: 40;
+}
+.nav-btn {
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .12s;
+}
+.nav-btn:hover { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
+.nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 10px 12px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* LABELS & INPUTS */
+.lbl {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text3);
+  margin-bottom: 3px;
+  display: block;
+}
+.inp {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Inter', Arial, sans-serif;
+  width: 100%;
+  outline: none;
+  margin-bottom: 10px;
+  transition: border-color .15s;
+}
+.inp:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+select.inp { cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%2364748B' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+.inp-sm { padding: 7px 10px; font-size: 13px; }
+textarea.inp { resize: vertical; min-height: 60px; }
+
+/* BUTTONS */
+.btn {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-family: 'Inter', Arial, sans-serif;
+  padding: 10px 16px;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+  transition: all .12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-h); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-dark { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-dark:hover { background: var(--surface3); }
+.btn-outline { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 4px 9px; font-size: 11px; }
+.btn-full { width: 100%; }
+.btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* TABLES */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl th {
+  padding: 8px 10px; text-align: left;
+  color: var(--text3); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--border); background: var(--surface2);
+}
+.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.tbl tr:hover td { background: var(--primary-tint); }
+.tbl tr:last-child td { border-bottom: none; }
+
+/* DASHBOARD MENU */
+.menu-group { margin-bottom: 4px; }
+.menu-group-title {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--primary); padding: 10px 16px 4px;
+}
+.menu-items { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px; }
+.menu-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 11px 13px;
+  cursor: pointer; transition: all .12s;
+  font-size: 13px; font-weight: 600; text-align: center; color: var(--text);
+}
+.menu-item:hover { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
+.menu-item span { display: block; font-size: 10px; font-weight: 400; color: var(--text3); margin-top: 2px; }
+
+/* STATS */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; margin-bottom: 8px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; text-align: center;
+}
+.stat-val { font-size: 22px; font-weight: 800; color: var(--text); }
+.stat-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-top: 2px; }
+
+/* ACCOUNT BAND */
+.acct-band { display: flex; gap: 6px; padding: 0 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.acct-band-item { flex: 1; min-width: 70px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px; text-align: center; }
+.acct-band-lbl { font-size: 9px; text-transform: uppercase; color: var(--text3); font-weight: 600; }
+.acct-band-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+/* LEDGER CARD */
+.ledger-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); margin: 0 12px 8px;
+  overflow: hidden; cursor: pointer; transition: all .12s;
+}
+.ledger-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+
+/* SEGMENT */
+.seg { display: flex; background: var(--surface2); border-radius: var(--radius-sm); padding: 3px; gap: 2px; margin-bottom: 10px; }
+.seg-item { flex: 1; text-align: center; padding: 8px 0; font-size: 12px; font-weight: 600; color: var(--text3);
+  border-radius: 5px; cursor: pointer; transition: all .15s; }
+.seg-item.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: flex;
+  align-items: flex-end; justify-content: center; }
+.modal-box { background: var(--surface); border-radius: 16px 16px 0 0; width: 100%; max-width: 650px;
+  max-height: 85vh; overflow-y: auto; padding: 16px; }
+.modal-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 12px; }
+
+/* RECORD INFO */
+.record-info { font-size: 11px; color: var(--text3); text-align: center; padding: 6px; font-weight: 500; }
+
+/* ITEM POPUP */
+.item-popup { background: var(--surface); border: 2px solid var(--primary); border-radius: var(--radius);
+  box-shadow: var(--shadow-md); max-height: 280px; overflow-y: auto; margin-top: 4px; }
+.item-popup-item { padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--border);
+  font-size: 13px; display: flex; justify-content: space-between; transition: background .1s; }
+.item-popup-item:hover { background: var(--primary-tint); }
+.item-popup-item .code { color: var(--text3); font-size: 11px; }
+.item-popup-item .name { font-weight: 600; flex: 1; margin: 0 8px; }
+.item-popup-item .stock { font-size: 11px; color: var(--text3); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text);
+  color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  z-index: 999; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.toast.show { opacity: 1; }
+
+.view { display: none; }
+.view.active { display: block; }
+.hidden { display: none !important; }
+
+.inv-row-grid { display: grid; grid-template-columns: 2fr 60px 80px 30px; gap: 6px; align-items: center; padding: 6px 0; }
+.inv-row-header { display: grid; grid-template-columns: 2fr 60px 80px 30px; gap: 6px; padding-bottom: 6px;
+  border-bottom: 2px solid var(--border); margin-bottom: 6px; }
+.inv-row-header span { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text3); }
+
+.tax-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px; margin-bottom: 8px; }
+.chip { padding: 5px 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface);
+  font-size: 11px; font-weight: 600; cursor: pointer; color: var(--text3); }
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.overflow-x { overflow-x: auto; }
+
+@media (max-width: 400px) {
+  .menu-items { grid-template-columns: 1fr 1fr; }
+  .nav-btn { font-size: 10px; padding: 5px 8px; }
+  .inv-row-grid { grid-template-columns: 1.5fr 50px 70px 28px; }
+}
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- TITLE BAR -->
+<div class="title-bar" id="title-bar">
+  <div class="brand">[2SMARTS]</div>
+  <div class="module" id="title-module">MAIN MENU</div>
+  <div class="period" id="title-period">01/04/2025 TO 01/12/2030</div>
+</div>
+
+<!-- NAVIGATION BUTTONS -->
+<div class="nav-row" id="nav-row">
+  <button class="nav-btn" onclick="navFirst()">First</button>
+  <button class="nav-btn" onclick="navPrev()">Prev</button>
+  <button class="nav-btn" onclick="navNext()">Next</button>
+  <button class="nav-btn" onclick="navLast()">Last</button>
+  <button class="nav-btn" onclick="navInsert()">Insert</button>
+  <button class="nav-btn" onclick="navEdit()">Edit</button>
+  <button class="nav-btn" onclick="navDelete()">Delete</button>
+  <button class="nav-btn" onclick="navCancel()">Cancel</button>
+  <button class="nav-btn" onclick="navPost()">Post</button>
+  <button class="nav-btn" onclick="navList()">List</button>
+  <button class="nav-btn" onclick="navPrint()">Print</button>
+  <button class="nav-btn" onclick="navExit()">Exit</button>
+</div>
+
+<!-- VIEWS CONTAINER -->
+<div id="main-content">
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view active">
+  <div class="stat-row" style="margin-top:10px;">
+    <div class="stat-card"><div class="stat-val" id="dash-net-bal">PKR 0.00</div><div class="stat-lbl">Net Balance</div></div>
+    <div class="stat-card"><div class="stat-val" id="dash-today">PKR 0</div><div class="stat-lbl">Today Revenue</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-val" id="dash-items">0</div><div class="stat-lbl">Total Items</div></div>
+    <div class="stat-card"><div class="stat-val" id="dash-parties">0</div><div class="stat-lbl">Parties</div></div>
+  </div>
+
+  <div class="menu-group"><div class="menu-group-title">━━━ DAILY BOOKS ━━━</div>
+    <div class="menu-items">
+      <div class="menu-item" onclick="showView('purchase-invoice')">Purchase Invoices<span>Add purchases</span></div>
+      <div class="menu-item" onclick="showView('sale-invoice')">Sale Invoices<span>Record sales</span></div>
+      <div class="menu-item" onclick="showView('receipt-voucher')">Receipts<span>Cash in</span></div>
+      <div class="menu-item" onclick="showView('payment-voucher')">Payments<span>Cash out</span></div>
+      <div class="menu-item" onclick="showView('journal-voucher')" style="grid-column:1/-1">Journal Vouchers<span>Manual entries</span></div>
+    </div>
+  </div>
+
+  <div class="menu-group"><div class="menu-group-title">━━━ SPECIAL BOOKS ━━━</div>
+    <div class="menu-items">
+      <div class="menu-item" onclick="showView('ledgers')">Ledgers<span>Party statements</span></div>
+      <div class="menu-item" onclick="showView('accounts-manager')">Accounts Manager<span>Chart of A/c</span></div>
+      <div class="menu-item" onclick="showView('stock-manager')">Stock Manager<span>Inventory</span></div>
+      <div class="menu-item" onclick="showView('stock-ledger')">Stock Ledger<span>Stock movement</span></div>
+    </div>
+  </div>
+
+  <div class="menu-group"><div class="menu-group-title">━━━ FINANCIAL STATEMENTS ━━━</div>
+    <div class="menu-items">
+      <div class="menu-item" onclick="showView('reports')">Trial Balance</div>
+      <div class="menu-item" onclick="showView('reports');setRepTab('pl')">Income Statement</div>
+    </div>
+  </div>
+
+  <div class="menu-group"><div class="menu-group-title">━━━ UTILITIES ━━━</div>
+    <div class="menu-items">
+      <div class="menu-item" onclick="showView('settings')">Settings</div>
+      <div class="menu-item" onclick="exportBackup()">Backup</div>
+      <div class="menu-item" onclick="document.getElementById('importFile').click()">Restore</div>
+    </div>
+  </div>
+  <input type="file" id="importFile" class="hidden" onchange="importBackup(event)" accept=".json">
+</div>
+
+<!-- PURCHASE INVOICE -->
+<div id="view-purchase-invoice" class="view">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">Voucher No</span><input type="text" id="pur-vno" readonly class="inp inp-sm" style="color:var(--primary);font-weight:700;"></div>
+      <div><span class="lbl">Date</span><input type="date" id="pur-date" class="inp inp-sm"></div>
+    </div>
+    <span class="lbl">Supplier</span>
+    <select id="pur-party" class="inp"></select>
+    <span class="lbl">Memo</span>
+    <input type="text" id="pur-memo" class="inp inp-sm" placeholder="Optional memo...">
+    
+    <div class="card-title" style="margin-top:12px;">Items</div>
+    <div class="inv-row-header">
+      <span>Description</span><span>Qty</span><span>Rate</span><span></span>
+    </div>
+    <div id="pur-rows"></div>
+    <button onclick="addPurRow()" class="btn btn-dark btn-full" style="margin-top:8px;">+ Add Line Item</button>
+    
+    <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+      <div class="tax-row"><span>Gross Amount</span><span id="pur-gross" style="font-weight:700;">0.00</span></div>
+      <div class="tax-row"><span>Charges</span><input type="number" id="pur-chrg" value="0" class="inp inp-sm" style="width:80px;text-align:right;margin:0;" oninput="calcPurTotal()"></div>
+      <div class="tax-row"><span>Discount</span><input type="number" id="pur-disc" value="0" class="inp inp-sm" style="width:80px;text-align:right;margin:0;" oninput="calcPurTotal()"></div>
+      <div class="tax-row" style="font-size:16px;font-weight:800;border-top:1px solid var(--border);padding-top:6px;"><span>Net Amount</span><span id="pur-net" style="color:var(--danger);">0.00</span></div>
+    </div>
+    
+    <div class="btn-group" style="margin-top:10px;">
+      <button onclick="savePurchaseInvoice()" class="btn btn-success">Post</button>
+      <button onclick="printPurchasePDF()" class="btn btn-dark">Print</button>
+    </div>
+  </div>
+  <div class="record-info">Browse Record <span id="pur-record">1</span> of <span id="pur-total">0</span></div>
+</div>
+
+<!-- SALE INVOICE -->
+<div id="view-sale-invoice" class="view">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">Voucher No</span><input type="text" id="sal-vno" readonly class="inp inp-sm" style="color:var(--primary);font-weight:700;"></div>
+      <div><span class="lbl">Date</span><input type="date" id="sal-date" class="inp inp-sm"></div>
+    </div>
+    <span class="lbl">Customer</span>
+    <select id="sal-party" class="inp"></select>
+    <span class="lbl">Memo</span>
+    <input type="text" id="sal-memo" class="inp inp-sm" placeholder="Optional memo...">
+    
+    <div class="card-title" style="margin-top:12px;">Items</div>
+    <div class="inv-row-header">
+      <span>Description</span><span>Qty</span><span>Rate</span><span></span>
+    </div>
+    <div id="sal-rows"></div>
+    <button onclick="addSalRow()" class="btn btn-dark btn-full" style="margin-top:8px;">+ Add Line Item</button>
+    
+    <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+      <div class="tax-row"><span>Gross Amount</span><span id="sal-gross" style="font-weight:700;">0.00</span></div>
+      <div class="tax-row"><span>Charges</span><input type="number" id="sal-chrg" value="0" class="inp inp-sm" style="width:80px;text-align:right;margin:0;" oninput="calcSalTotal()"></div>
+      <div class="tax-row"><span>Discount</span><input type="number" id="sal-disc" value="0" class="inp inp-sm" style="width:80px;text-align:right;margin:0;" oninput="calcSalTotal()"></div>
+      <div class="tax-row" style="font-size:16px;font-weight:800;border-top:1px solid var(--border);padding-top:6px;"><span>Net Amount</span><span id="sal-net" style="color:var(--success);">0.00</span></div>
+    </div>
+    
+    <div class="btn-group" style="margin-top:10px;">
+      <button onclick="saveSaleInvoice()" class="btn btn-success">Post</button>
+      <button onclick="printSalePDF()" class="btn btn-dark">Print</button>
+    </div>
+  </div>
+  <div class="record-info">Browse Record <span id="sal-record">1</span> of <span id="sal-total">0</span></div>
+</div>
+
+<!-- RECEIPT VOUCHER -->
+<div id="view-receipt-voucher" class="view">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">Voucher No</span><input type="text" id="rec-vno" readonly class="inp inp-sm" style="color:var(--primary);font-weight:700;"></div>
+      <div><span class="lbl">Date</span><input type="date" id="rec-date" class="inp inp-sm"></div>
+    </div>
+    <span class="lbl">Receipts From (Customer)</span>
+    <select id="rec-party" class="inp" onchange="updateRecBalance()"></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">A/c Balance</span><div id="rec-bal" style="padding:8px;background:var(--surface2);border-radius:var(--radius-sm);font-weight:700;">0.00</div></div>
+      <div><span class="lbl">Receipts As</span>
+        <select id="rec-cash" class="inp inp-sm">
+          <option value="CASH">CASH</option>
+          <option value="BANK">BANK</option>
+        </select>
+      </div>
+    </div>
+    <span class="lbl">Amount</span>
+    <input type="number" id="rec-amt" class="inp" placeholder="0.00" style="font-size:20px;font-weight:700;text-align:center;color:var(--success);">
+    <span class="lbl">Particulars / Narration</span>
+    <input type="text" id="rec-desc" class="inp inp-sm" placeholder="Details...">
+    <button onclick="saveReceipt()" class="btn btn-success btn-full">Post Receipt</button>
+  </div>
+</div>
+
+<!-- PAYMENT VOUCHER -->
+<div id="view-payment-voucher" class="view">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">Voucher No</span><input type="text" id="pay-vno" readonly class="inp inp-sm" style="color:var(--primary);font-weight:700;"></div>
+      <div><span class="lbl">Date</span><input type="date" id="pay-date" class="inp inp-sm"></div>
+    </div>
+    <span class="lbl">Payment To (Supplier)</span>
+    <select id="pay-party" class="inp" onchange="updatePayBalance()"></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">A/c Balance</span><div id="pay-bal" style="padding:8px;background:var(--surface2);border-radius:var(--radius-sm);font-weight:700;">0.00</div></div>
+      <div><span class="lbl">Payment As</span>
+        <select id="pay-cash" class="inp inp-sm">
+          <option value="CASH">CASH</option>
+          <option value="BANK">BANK</option>
+        </select>
+      </div>
+    </div>
+    <span class="lbl">Amount</span>
+    <input type="number" id="pay-amt" class="inp" placeholder="0.00" style="font-size:20px;font-weight:700;text-align:center;color:var(--danger);">
+    <span class="lbl">Particulars / Narration</span>
+    <input type="text" id="pay-desc" class="inp inp-sm" placeholder="Details...">
+    <button onclick="savePayment()" class="btn btn-danger btn-full">Post Payment</button>
+  </div>
+</div>
+
+<!-- JOURNAL VOUCHER -->
+<div id="view-journal-voucher" class="view">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">Voucher No</span><input type="text" id="jv-vno" readonly class="inp inp-sm" style="color:var(--primary);font-weight:700;"></div>
+      <div><span class="lbl">Date</span><input type="date" id="jv-date" class="inp inp-sm"></div>
+    </div>
+    <span class="lbl">Narration</span>
+    <input type="text" id="jv-narr" class="inp" placeholder="Journal narration...">
+    <div class="card-title">Entries</div>
+    <div id="jv-rows"></div>
+    <button onclick="addJvRow()" class="btn btn-dark btn-full" style="margin-top:8px;">+ Add Entry</button>
+    <div style="margin-top:8px;display:flex;justify-content:space-between;font-weight:700;">
+      <span>Total Dr: <span id="jv-dr-total">0.00</span></span>
+      <span>Total Cr: <span id="jv-cr-total">0.00</span></span>
+    </div>
+    <button onclick="saveJournal()" class="btn btn-success btn-full" style="margin-top:8px;">Post Journal</button>
+  </div>
+</div>
+
+<!-- LEDGERS -->
+<div id="view-ledgers" class="view">
+  <div style="padding:10px 12px;display:flex;gap:8px;">
+    <input type="text" id="ledger-search" placeholder="Search parties..." class="inp inp-sm" style="flex:1;margin:0;" oninput="renderLedgers()">
+    <button onclick="showView('accounts-manager')" class="btn btn-primary btn-sm">+ Party</button>
+  </div>
+  <div class="chip-row">
+    <div class="chip active" onclick="setLedgerFilter('all')">All</div>
+    <div class="chip" onclick="setLedgerFilter('Receivable')">Customers</div>
+    <div class="chip" onclick="setLedgerFilter('Payable')">Suppliers</div>
+  </div>
+  <div id="ledger-list"></div>
+</div>
+
+<!-- ACCOUNTS MANAGER -->
+<div id="view-accounts-manager" class="view">
+  <button onclick="showView('ledgers')" style="background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;padding:0 12px;margin:10px 0;font-size:13px;">← Back to Ledgers</button>
+  <div class="card">
+    <div class="card-title">Add New Party / Account</div>
+    <span class="lbl">Party / Account Name</span>
+    <input type="text" id="new-party-name" placeholder="Full name..." class="inp">
+    <span class="lbl">Account Type</span>
+    <div class="seg">
+      <div class="seg-item active" onclick="setPartyType('Receivable')">Customer</div>
+      <div class="seg-item" onclick="setPartyType('Payable')">Supplier</div>
+    </div>
+    <span class="lbl">Account Code</span>
+    <input type="text" id="new-party-code" readonly class="inp inp-sm" style="color:var(--primary);">
+    <span class="lbl">Opening Balance</span>
+    <input type="number" id="new-party-ob" placeholder="0.00" class="inp">
+    <span class="lbl">Balance Type</span>
+    <div class="seg">
+      <div class="seg-item active" onclick="setOBType('Dr')">Debit (they owe us)</div>
+      <div class="seg-item" onclick="setOBType('Cr')">Credit (we owe them)</div>
+    </div>
+    <span class="lbl">Phone / Contact</span>
+    <input type="text" id="new-party-phone" placeholder="Optional..." class="inp">
+    <button onclick="addParty()" class="btn btn-primary btn-full">Save Party</button>
+  </div>
+</div>
+
+<!-- STOCK MANAGER -->
+<div id="view-stock-manager" class="view">
+  <div style="padding:10px 12px;display:flex;gap:8px;">
+    <input type="text" id="stock-search" placeholder="Search items..." class="inp inp-sm" style="flex:1;margin:0;" oninput="renderStockItems()">
+    <button onclick="openStockForm()" class="btn btn-primary btn-sm">+ Add</button>
+  </div>
+  <div id="stock-list" style="padding:0 12px;"></div>
+</div>
+
+<!-- STOCK FORM (INLINE) -->
+<div id="stock-form-container" style="display:none;padding:0 12px;">
+  <div class="card">
+    <div class="card-title" id="stock-form-title">Add New Item</div>
+    <span class="lbl">Category</span>
+    <input type="text" id="stk-cat" value="Mobile Phones" class="inp">
+    <span class="lbl">Brand / Item Name</span>
+    <input type="text" id="stk-brand" placeholder="e.g. MIX, 7A..." class="inp">
+    <span class="lbl">Code#</span>
+    <input type="text" id="stk-code" readonly class="inp inp-sm" style="color:var(--primary);">
+    <span class="lbl">Description (optional default)</span>
+    <input type="text" id="stk-desc" placeholder="e.g. GOOGLE PIXEL USED..." class="inp">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+      <div><span class="lbl">B/F Qty</span><input type="number" id="stk-bfqty" value="0" class="inp"></div>
+      <div><span class="lbl">MIN Qty</span><input type="number" id="stk-min" value="0" class="inp"></div>
+      <div><span class="lbl">MAX Qty</span><input type="number" id="stk-max" value="0" class="inp"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="lbl">Cost</span><input type="number" id="stk-cost" value="0.00" step="0.01" class="inp"></div>
+      <div><span class="lbl">Retail</span><input type="number" id="stk-retail" value="0.00" step="0.01" class="inp"></div>
+    </div>
+    <div class="btn-group">
+      <button onclick="saveStockItem()" class="btn btn-success">Save</button>
+      <button onclick="cancelStockForm()" class="btn btn-outline">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK LEDGER -->
+<div id="view-stock-ledger" class="view">
+  <span class="lbl" style="padding:10px 12px 0;">Select Item</span>
+  <div style="padding:0 12px;"><select id="stock-ledger-select" class="inp" onchange="renderStockLedger()"></select></div>
+  <div id="stock-ledger-content" style="padding:0 12px;"></div>
+</div>
+
+<!-- STATEMENT -->
+<div id="view-statement" class="view">
+  <button onclick="showView('ledgers')" style="background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;padding:0 12px;margin:10px 0;font-size:13px;">← Back to Ledgers</button>
+  <div class="card" style="background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;">
+    <div style="font-size:9px;font-weight:700;text-transform:uppercase;opacity:0.7;">Account Statement</div>
+    <div id="stmt-name" style="font-size:20px;font-weight:800;">Party Name</div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.2);">
+      <div><div style="font-size:9px;opacity:0.6;">Type</div><div id="stmt-type">-</div></div>
+      <div style="text-align:right;"><div style="font-size:9px;opacity:0.6;">Net Balance</div><div id="stmt-bal" style="font-size:18px;font-weight:800;">0.00</div></div>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow-x:auto;">
+    <table class="tbl">
+      <thead><tr><th>Date</th><th>Ref</th><th>Narration</th><th>Dr</th><th>Cr</th><th>Bal</th></tr></thead>
+      <tbody id="stmt-body"></tbody>
+    </table>
+  </div>
+  <button onclick="printLedgerPDF()" class="btn btn-dark btn-full" style="margin:10px 12px;">Print Ledger PDF</button>
+</div>
+
+<!-- REPORTS -->
+<div id="view-reports" class="view">
+  <div class="seg" style="margin:10px 12px;">
+    <div class="seg-item active" onclick="setRepTab('pl')">P&L</div>
+    <div class="seg-item" onclick="setRepTab('tb')">Trial Balance</div>
+    <div class="seg-item" onclick="setRepTab('stock')">Stock</div>
+  </div>
+  <div id="rep-pl" class="rep-panel"></div>
+  <div id="rep-tb" class="rep-panel hidden"></div>
+  <div id="rep-stock" class="rep-panel hidden"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="view-settings" class="view">
+  <div class="card">
+    <div class="card-title">Company Configuration</div>
+    <span class="lbl">Company Name</span><input type="text" id="set-name" class="inp">
+    <span class="lbl">Address</span><input type="text" id="set-address" class="inp">
+    <span class="lbl">Phone</span><input type="text" id="set-phone" class="inp">
+    <span class="lbl">Email</span><input type="email" id="set-email" class="inp">
+    <span class="lbl">Bank Details (PDF footer)</span><textarea id="set-bank" class="inp"></textarea>
+    <span class="lbl">Currency Symbol</span><input type="text" id="set-currency" class="inp" placeholder="PKR">
+    <span class="lbl">Default Tax Rate (%)</span><input type="number" id="set-tax" class="inp" placeholder="0">
+    <button onclick="saveSettings()" class="btn btn-primary btn-full">Save Settings</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Data Management</div>
+    <div class="btn-group">
+      <button onclick="exportBackup()" class="btn btn-dark">Export Backup</button>
+      <button onclick="document.getElementById('importFile2').click()" class="btn btn-dark">Restore</button>
+    </div>
+    <input type="file" id="importFile2" class="hidden" onchange="importBackup(event)" accept=".json">
+    <button onclick="clearAllData()" class="btn btn-outline btn-full" style="margin-top:8px;color:var(--danger);">Clear All Data</button>
+  </div>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /shell -->
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- MODAL for item selector -->
+<div id="modal-item" class="modal-overlay hidden" onclick="closeModal('modal-item')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div style="font-weight:700;margin-bottom:10px;">Select Item (Press ESC to close)</div>
+    <input type="text" id="modal-item-search" placeholder="Search items..." class="inp inp-sm" oninput="renderModalItems()">
+    <div id="modal-item-list" style="max-height:300px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script>
+// ============ DATABASE ============
+let db = JSON.parse(localStorage.getItem('2SMARTS_ACC')) || {
+  config: {
+    name: '2SMARTS PVT LIMITED',
+    address: 'Hong Kong',
+    phone: '+852 6025 7569',
+    email: '2smartsptvltld@gmail.com',
+    bank: 'DBS Bank (Hong Kong) Limited\nA/C: 7949863542\nSWIFT: DHBKHKHH',
+    currency: 'PKR',
+    defaultTax: 0,
+    periodFrom: '01/04/2025',
+    periodTo: '01/12/2030'
+  },
+  parties: [
+    {id:'p1',code:'LCP00001',name:'UNITED FREIGHT NETWORK FZCO',type:'Receivable',phone:'',openingBal:0,openingType:'Dr'},
+    {id:'p2',code:'LCP00002',name:'KAM HEI TELECOM LIMITED',type:'Payable',phone:'',openingBal:0,openingType:'Cr'},
+    {id:'p3',code:'LCP00003',name:'ZUNGKEI (HONGKONG) TRADE LIMITED',type:'Payable',phone:'',openingBal:0,openingType:'Cr'},
+    {id:'p4',code:'LCP00004',name:'WALK-IN CUSTOMER',type:'Receivable',phone:'',openingBal:0,openingType:'Dr'},
+    {id:'p5',code:'LCP00005',name:'DIRECTOR LOAN',type:'Payable',phone:'',openingBal:0,openingType:'Cr'},
+    {id:'p6',code:'ACB00001',name:'CASH',type:'Cash',phone:'',openingBal:0,openingType:'Dr'},
+    {id:'p7',code:'ACB00002',name:'BANK',type:'Bank',phone:'',openingBal:0,openingType:'Dr'}
+  ],
+  items: [],
+  transactions: [],
+  nextVouchers: { PUR: 1, SAL: 1, RCT: 1, PAY: 1, JV: 1 },
+  nextItemCode: 1,
+  nextPartyCode: 8
+};
+
+function save() { localStorage.setItem('2SMARTS_ACC', JSON.stringify(db)); }
+function cur() { return db.config.currency || 'PKR'; }
+function fmt(n) { return cur() + ' ' + (Number(n)||0).toLocaleString('en-PK',{minimumFractionDigits:2}); }
+function fmtN(n) { return (Number(n)||0).toLocaleString('en-PK',{minimumFractionDigits:2}); }
+function tid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+// ============ NAVIGATION ============
+let currentView = 'dashboard';
+let currentRecordIndex = 0;
+let currentRecords = [];
+let editingItemId = null;
+let currentStmtId = null;
+let ledgerFilter = 'all';
+let repTab = 'pl';
+let itemSelectCallback = null;
+
+function updateTitleBar(module) {
+  document.getElementById('title-module').innerText = module;
+  document.getElementById('title-period').innerText = db.config.periodFrom + ' TO ' + db.config.periodTo;
+}
+
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('view-' + v);
+  if (el) el.classList.add('active');
+  currentView = v;
+
+  const titles = {
+    'dashboard': 'MAIN MENU',
+    'purchase-invoice': 'PURCHASE INVOICE BOOK',
+    'sale-invoice': 'SALE INVOICE BOOK',
+    'receipt-voucher': 'RECEIPT VOUCHERS BOOK',
+    'payment-voucher': 'PAYMENT VOUCHERS BOOK',
+    'journal-voucher': 'JOURNAL VOUCHERS BOOK',
+    'ledgers': 'PARTY LEDGERS',
+    'accounts-manager': 'ACCOUNTS MANAGER',
+    'stock-manager': 'STOCK MANAGER',
+    'stock-ledger': 'STOCK LEDGER',
+    'statement': 'ACCOUNT STATEMENT',
+    'reports': 'REPORTS',
+    'settings': 'CONFIGURATION'
+  };
+  updateTitleBar(titles[v] || 'MAIN MENU');
+
+  if (v === 'dashboard') initDashboard();
+  if (v === 'purchase-invoice') initPurchaseInvoice();
+  if (v === 'sale-invoice') initSaleInvoice();
+  if (v === 'receipt-voucher') initReceiptVoucher();
+  if (v === 'payment-voucher') initPaymentVoucher();
+  if (v === 'journal-voucher') initJournalVoucher();
+  if (v === 'ledgers') renderLedgers();
+  if (v === 'accounts-manager') initAccountsManager();
+  if (v === 'stock-manager') renderStockItems();
+  if (v === 'stock-ledger') initStockLedger();
+  if (v === 'reports') { setRepTab('pl'); }
+  if (v === 'settings') loadSettings();
+  window.scrollTo(0, 0);
+}
+
+// Navigation buttons (simplified)
+function navFirst() { if (currentRecords.length > 0) { currentRecordIndex = 0; loadCurrentRecord(); } }
+function navPrev() { if (currentRecordIndex > 0) { currentRecordIndex--; loadCurrentRecord(); } }
+function navNext() { if (currentRecordIndex < currentRecords.length - 1) { currentRecordIndex++; loadCurrentRecord(); } }
+function navLast() { if (currentRecords.length > 0) { currentRecordIndex = currentRecords.length - 1; loadCurrentRecord(); } }
+function navInsert() { 
+  if (currentView === 'purchase-invoice') initPurchaseInvoice();
+  else if (currentView === 'sale-invoice') initSaleInvoice();
+  else if (currentView === 'receipt-voucher') initReceiptVoucher();
+  else if (currentView === 'payment-voucher') initPaymentVoucher();
+}
+function navEdit() { toast('Edit: Make changes and save again'); }
+function navDelete() {
+  if (currentRecords.length > 0 && currentRecordIndex < currentRecords.length) {
+    const t = currentRecords[currentRecordIndex];
+    if (confirm('Delete ' + t.refNo + '?')) {
+      db.transactions = db.transactions.filter(x => x.id !== t.id);
+      save(); initDashboard(); showView('dashboard'); toast('Deleted');
+    }
+  }
+}
+function navCancel() { showView('dashboard'); }
+function navPost() {
+  if (currentView === 'purchase-invoice') savePurchaseInvoice();
+  else if (currentView === 'sale-invoice') saveSaleInvoice();
+  else if (currentView === 'receipt-voucher') saveReceipt();
+  else if (currentView === 'payment-voucher') savePayment();
+  else if (currentView === 'journal-voucher') saveJournal();
+}
+function navList() {
+  if (currentView === 'purchase-invoice') { currentRecords = db.transactions.filter(t => t.type === 'PURCHASE'); currentRecordIndex = 0; loadCurrentRecord(); }
+  else if (currentView === 'sale-invoice') { currentRecords = db.transactions.filter(t => t.type === 'SALE'); currentRecordIndex = 0; loadCurrentRecord(); }
+}
+function navPrint() {
+  if (currentView === 'purchase-invoice') printPurchasePDF();
+  else if (currentView === 'sale-invoice') printSalePDF();
+}
+function navExit() { showView('dashboard'); }
+
+function loadCurrentRecord() {
+  if (currentRecords.length === 0 || currentRecordIndex >= currentRecords.length) return;
+  const t = currentRecords[currentRecordIndex];
+  if (currentView === 'purchase-invoice') loadPurchaseRecord(t);
+  else if (currentView === 'sale-invoice') loadSaleRecord(t);
+}
+
+// ============ DASHBOARD ============
+function initDashboard() {
+  const totalSales = db.transactions.filter(t => t.type === 'SALE').reduce((s, t) => s + t.amount, 0);
+  const totalPur = db.transactions.filter(t => t.type === 'PURCHASE').reduce((s, t) => s + t.amount, 0);
+  const totalRct = db.transactions.filter(t => t.type === 'RECEIPT').reduce((s, t) => s + t.amount, 0);
+  const totalPay = db.transactions.filter(t => t.type === 'PAYMENT').reduce((s, t) => s + t.amount, 0);
+  const netBal = totalSales + totalRct - totalPur - totalPay;
+  const todayRev = db.transactions.filter(t => t.type === 'SALE' && t.date === todayStr()).reduce((s, t) => s + t.amount, 0);
+
+  document.getElementById('dash-net-bal').innerText = fmt(netBal);
+  document.getElementById('dash-today').innerText = fmt(todayRev);
+  document.getElementById('dash-items').innerText = db.items.length;
+  document.getElementById('dash-parties').innerText = db.parties.filter(p => p.type === 'Receivable' || p.type === 'Payable').length;
+}
+
+// ============ PURCHASE INVOICE ============
+function initPurchaseInvoice() {
+  const vno = 'PUR-' + String(db.nextVouchers.PUR).padStart(5, '0');
+  document.getElementById('pur-vno').value = vno;
+  document.getElementById('pur-date').value = todayStr();
+  loadPartySelect('pur-party', 'Payable');
+  document.getElementById('pur-memo').value = '';
+  document.getElementById('pur-rows').innerHTML = '';
+  document.getElementById('pur-chrg').value = 0;
+  document.getElementById('pur-disc').value = 0;
+  addPurRow();
+  calcPurTotal();
+  currentRecords = db.transactions.filter(t => t.type === 'PURCHASE');
+  currentRecordIndex = currentRecords.length;
+  document.getElementById('pur-record').innerText = currentRecords.length + 1;
+  document.getElementById('pur-total').innerText = currentRecords.length + 1;
+}
+
+function addPurRow() {
+  const row = document.createElement('div');
+  row.className = 'inv-row-grid';
+  row.innerHTML = `
+    <div style="position:relative;">
+      <input type="text" placeholder="Description" class="inp inp-sm desc-input" style="margin:0;" onfocus="openItemSelector(this, 'pur')" oninput="calcPurTotal()">
+    </div>
+    <input type="number" placeholder="Qty" value="1" class="inp inp-sm" style="margin:0;text-align:center;" oninput="calcPurTotal()">
+    <input type="number" placeholder="Rate" value="0.00" step="0.01" class="inp inp-sm" style="margin:0;text-align:right;" oninput="calcPurTotal()">
+    <button onclick="this.parentElement.remove();calcPurTotal();" style="background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;">×</button>
+  `;
+  document.getElementById('pur-rows').appendChild(row);
+}
+
+function getPurItems() {
+  const items = [];
+  document.querySelectorAll('#pur-rows .inv-row-grid').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const desc = inputs[0].value.trim();
+    const qty = parseFloat(inputs[1].value) || 0;
+    const rate = parseFloat(inputs[2].value) || 0;
+    if (desc || qty) items.push({ desc, qty, rate });
+  });
+  return items;
+}
+
+function calcPurTotal() {
+  const items = getPurItems();
+  const gross = items.reduce((s, i) => s + (i.qty * i.rate), 0);
+  const chrg = parseFloat(document.getElementById('pur-chrg').value) || 0;
+  const disc = parseFloat(document.getElementById('pur-disc').value) || 0;
+  const net = gross + chrg - disc;
+  document.getElementById('pur-gross').innerText = fmtN(gross);
+  document.getElementById('pur-net').innerText = fmtN(net);
+  return { gross, chrg, disc, net };
+}
+
+function savePurchaseInvoice() {
+  const pid = document.getElementById('pur-party').value;
+  if (!pid) { toast('Select a supplier', 'error'); return; }
+  const { gross, chrg, disc, net } = calcPurTotal();
+  if (net <= 0) { toast('Net amount cannot be zero', 'error'); return; }
+  const items = getPurItems();
+  const refNo = document.getElementById('pur-vno').value;
+
+  const tx = {
+    id: tid(),
+    refNo,
+    date: document.getElementById('pur-date').value,
+    partyId: pid,
+    type: 'PURCHASE',
+    amount: net,
+    subtotal: gross,
+    charges: chrg,
+    discount: disc,
+    memo: document.getElementById('pur-memo').value,
+    items
+  };
+
+  // Update stock
+  items.forEach(it => {
+    const match = it.desc.match(/^(\d+)\s*[-:]/);
+    let itemId = null;
+    if (match) {
+      const code = parseInt(match[1]);
+      const found = db.items.find(i => parseInt(i.code) === code);
+      if (found) itemId = found.id;
+    }
+    if (itemId) {
+      const stockItem = db.items.find(i => i.id === itemId);
+      if (stockItem) stockItem.stock = (stockItem.stock || 0) + it.qty;
+    }
+  });
+
+  db.transactions.push(tx);
+  db.nextVouchers.PUR++;
+  save();
+  toast('✓ ' + refNo + ' posted');
+  showView('dashboard');
+}
+
+function loadPurchaseRecord(t) {
+  document.getElementById('pur-vno').value = t.refNo;
+  document.getElementById('pur-date').value = t.date;
+  document.getElementById('pur-party').value = t.partyId;
+  document.getElementById('pur-memo').value = t.memo || '';
+  document.getElementById('pur-chrg').value = t.charges || 0;
+  document.getElementById('pur-disc').value = t.discount || 0;
+  document.getElementById('pur-rows').innerHTML = '';
+  (t.items || []).forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'inv-row-grid';
+    row.innerHTML = `
+      <input type="text" value="${it.desc}" class="inp inp-sm desc-input" style="margin:0;" oninput="calcPurTotal()">
+      <input type="number" value="${it.qty}" class="inp inp-sm" style="margin:0;text-align:center;" oninput="calcPurTotal()">
+      <input type="number" value="${it.rate}" step="0.01" class="inp inp-sm" style="margin:0;text-align:right;" oninput="calcPurTotal()">
+      <button onclick="this.parentElement.remove();calcPurTotal();" style="background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;">×</button>
+    `;
+    document.getElementById('pur-rows').appendChild(row);
+  });
+  calcPurTotal();
+  document.getElementById('pur-record').innerText = currentRecordIndex + 1;
+  document.getElementById('pur-total').innerText = currentRecords.length;
+}
+
+function printPurchasePDF() {
+  const pid = document.getElementById('pur-party').value;
+  if (!pid) { toast('Select a supplier', 'error'); return; }
+  const { net } = calcPurTotal();
+  if (net <= 0) { toast('Nothing to print', 'error'); return; }
+  const tx = {
+    refNo: document.getElementById('pur-vno').value,
+    date: document.getElementById('pur-date').value,
+    partyId: pid,
+    type: 'PURCHASE',
+    amount: net,
+    subtotal: document.getElementById('pur-gross').innerText,
+    items: getPurItems()
+  };
+  generatePDF(tx);
+}
+
+// ============ SALE INVOICE ============
+function initSaleInvoice() {
+  const vno = 'SAL-' + String(db.nextVouchers.SAL).padStart(5, '0');
+  document.getElementById('sal-vno').value = vno;
+  document.getElementById('sal-date').value = todayStr();
+  loadPartySelect('sal-party', 'Receivable');
+  document.getElementById('sal-memo').value = '';
+  document.getElementById('sal-rows').innerHTML = '';
+  document.getElementById('sal-chrg').value = 0;
+  document.getElementById('sal-disc').value = 0;
+  addSalRow();
+  calcSalTotal();
+  currentRecords = db.transactions.filter(t => t.type === 'SALE');
+  currentRecordIndex = currentRecords.length;
+  document.getElementById('sal-record').innerText = currentRecords.length + 1;
+  document.getElementById('sal-total').innerText = currentRecords.length + 1;
+}
+
+function addSalRow() {
+  const row = document.createElement('div');
+  row.className = 'inv-row-grid';
+  row.innerHTML = `
+    <div style="position:relative;">
+      <input type="text" placeholder="Description" class="inp inp-sm desc-input" style="margin:0;" onfocus="openItemSelector(this, 'sal')" oninput="calcSalTotal()">
+    </div>
+    <input type="number" placeholder="Qty" value="1" class="inp inp-sm" style="margin:0;text-align:center;" oninput="calcSalTotal()">
+    <input type="number" placeholder="Rate" value="0.00" step="0.01" class="inp inp-sm" style="margin:0;text-align:right;" oninput="calcSalTotal()">
+    <button onclick="this.parentElement.remove();calcSalTotal();" style="background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;">×</button>
+  `;
+  document.getElementById('sal-rows').appendChild(row);
+}
+
+function getSalItems() {
+  const items = [];
+  document.querySelectorAll('#sal-rows .inv-row-grid').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const desc = inputs[0].value.trim();
+    const qty = parseFloat(inputs[1].value) || 0;
+    const rate = parseFloat(inputs[2].value) || 0;
+    if (desc || qty) items.push({ desc, qty, rate });
+  });
+  return items;
+}
+
+function calcSalTotal() {
+  const items = getSalItems();
+  const gross = items.reduce((s, i) => s + (i.qty * i.rate), 0);
+  const chrg = parseFloat(document.getElementById('sal-chrg').value) || 0;
+  const disc = parseFloat(document.getElementById('sal-disc').value) || 0;
+  const net = gross + chrg - disc;
+  document.getElementById('sal-gross').innerText = fmtN(gross);
+  document.getElementById('sal-net').innerText = fmtN(net);
+  return { gross, chrg, disc, net };
+}
+
+function saveSaleInvoice() {
+  const pid = document.getElementById('sal-party').value;
+  if (!pid) { toast('Select a customer', 'error'); return; }
+  const { gross, chrg, disc, net } = calcSalTotal();
+  if (net <= 0) { toast('Net amount cannot be zero', 'error'); return; }
+  const items = getSalItems();
+  const refNo = document.getElementById('sal-vno').value;
+
+  const tx = {
+    id: tid(),
+    refNo,
+    date: document.getElementById('sal-date').value,
+    partyId: pid,
+    type: 'SALE',
+    amount: net,
+    subtotal: gross,
+    charges: chrg,
+    discount: disc,
+    memo: document.getElementById('sal-memo').value,
+    items
+  };
+
+  // Decrease stock
+  items.forEach(it => {
+    const match = it.desc.match(/^(\d+)\s*[-:]/);
+    let itemId = null;
+    if (match) {
+      const code = parseInt(match[1]);
+      const found = db.items.find(i => parseInt(i.code) === code);
+      if (found) itemId = found.id;
+    }
+    if (itemId) {
+      const stockItem = db.items.find(i => i.id === itemId);
+      if (stockItem) stockItem.stock = Math.max(0, (stockItem.stock || 0) - it.qty);
+    }
+  });
+
+  db.transactions.push(tx);
+  db.nextVouchers.SAL++;
+  save();
+  toast('✓ ' + refNo + ' posted');
+  showView('dashboard');
+}
+
+function loadSaleRecord(t) {
+  document.getElementById('sal-vno').value = t.refNo;
+  document.getElementById('sal-date').value = t.date;
+  document.getElementById('sal-party').value = t.partyId;
+  document.getElementById('sal-memo').value = t.memo || '';
+  document.getElementById('sal-chrg').value = t.charges || 0;
+  document.getElementById('sal-disc').value = t.discount || 0;
+  document.getElementById('sal-rows').innerHTML = '';
+  (t.items || []).forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'inv-row-grid';
+    row.innerHTML = `
+      <input type="text" value="${it.desc}" class="inp inp-sm desc-input" style="margin:0;" oninput="calcSalTotal()">
+      <input type="number" value="${it.qty}" class="inp inp-sm" style="margin:0;text-align:center;" oninput="calcSalTotal()">
+      <input type="number" value="${it.rate}" step="0.01" class="inp inp-sm" style="margin:0;text-align:right;" oninput="calcSalTotal()">
+      <button onclick="this.parentElement.remove();calcSalTotal();" style="background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;">×</button>
+    `;
+    document.getElementById('sal-rows').appendChild(row);
+  });
+  calcSalTotal();
+  document.getElementById('sal-record').innerText = currentRecordIndex + 1;
+  document.getElementById('sal-total').innerText = currentRecords.length;
+}
+
+function printSalePDF() {
+  const pid = document.getElementById('sal-party').value;
+  if (!pid) { toast('Select a customer', 'error'); return; }
+  const { net } = calcSalTotal();
+  if (net <= 0) { toast('Nothing to print', 'error'); return; }
+  const tx = {
+    refNo: document.getElementById('sal-vno').value,
+    date: document.getElementById('sal-date').value,
+    partyId: pid,
+    type: 'SALE',
+    amount: net,
+    subtotal: document.getElementById('sal-gross').innerText,
+    items: getSalItems()
+  };
+  generatePDF(tx);
+}
+
+// ============ ITEM SELECTOR MODAL ============
+function openItemSelector(inputEl, type) {
+  itemSelectCallback = function(item) {
+    inputEl.value = item.code + ' - ' + (item.brand || item.name || '');
+    if (type === 'pur') calcPurTotal();
+    if (type === 'sal') calcSalTotal();
+    closeModal('modal-item');
+  };
+  document.getElementById('modal-item').classList.remove('hidden');
+  renderModalItems();
+  setTimeout(() => document.getElementById('modal-item-search').focus(), 100);
+}
+
+function renderModalItems() {
+  const q = (document.getElementById('modal-item-search')?.value || '').toLowerCase();
+  const filtered = db.items.filter(i =>
+    (i.brand || '').toLowerCase().includes(q) ||
+    (i.desc || '').toLowerCase().includes(q) ||
+    String(i.code).includes(q)
+  );
+  document.getElementById('modal-item-list').innerHTML = filtered.map(i => `
+    <div class="item-popup-item" onclick="selectModalItem('${i.id}')">
+      <span class="code">${String(i.code).padStart(5,'0')}</span>
+      <span class="name">${i.brand || 'Untitled'}</span>
+      <span class="stock">Stock: ${i.stock||0}</span>
+    </div>
+  `).join('') || '<div style="padding:20px;text-align:center;color:var(--text3);">No items found</div>';
+}
+
+function selectModalItem(id) {
+  const item = db.items.find(i => i.id === id);
+  if (item && itemSelectCallback) {
+    itemSelectCallback(item);
+  }
+}
+
+// ============ RECEIPT VOUCHER ============
+function initReceiptVoucher() {
+  document.getElementById('rec-vno').value = 'RCT-' + String(db.nextVouchers.RCT).padStart(5, '0');
+  document.getElementById('rec-date').value = todayStr();
+  loadPartySelect('rec-party', 'Receivable');
+  document.getElementById('rec-amt').value = '';
+  document.getElementById('rec-desc').value = '';
+  updateRecBalance();
+}
+
+function updateRecBalance() {
+  const pid = document.getElementById('rec-party').value;
+  const bal = getPartyBal(pid);
+  document.getElementById('rec-bal').innerText = fmt(Math.abs(bal));
+  document.getElementById('rec-bal').style.color = bal > 0 ? 'var(--success)' : 'var(--danger)';
+}
+
+function saveReceipt() {
+  const pid = document.getElementById('rec-party').value;
+  const amt = parseFloat(document.getElementById('rec-amt').value) || 0;
+  if (!pid) { toast('Select a party', 'error'); return; }
+  if (amt <= 0) { toast('Enter valid amount', 'error'); return; }
+  db.transactions.push({
+    id: tid(),
+    refNo: document.getElementById('rec-vno').value,
+    date: document.getElementById('rec-date').value,
+    partyId: pid,
+    type: 'RECEIPT',
+    amount: amt,
+    desc: document.getElementById('rec-desc').value,
+    cashAccount: document.getElementById('rec-cash').value
+  });
+  db.nextVouchers.RCT++;
+  save();
+  toast('✓ Receipt posted');
+  showView('dashboard');
+}
+
+// ============ PAYMENT VOUCHER ============
+function initPaymentVoucher() {
+  document.getElementById('pay-vno').value = 'PAY-' + String(db.nextVouchers.PAY).padStart(5, '0');
+  document.getElementById('pay-date').value = todayStr();
+  loadPartySelect('pay-party', 'Payable');
+  document.getElementById('pay-amt').value = '';
+  document.getElementById('pay-desc').value = '';
+  updatePayBalance();
+}
+
+function updatePayBalance() {
+  const pid = document.getElementById('pay-party').value;
+  const bal = getPartyBal(pid);
+  document.getElementById('pay-bal').innerText = fmt(Math.abs(bal));
+  document.getElementById('pay-bal').style.color = bal < 0 ? 'var(--danger)' : 'var(--success)';
+}
+
+function savePayment() {
+  const pid = document.getElementById('pay-party').value;
+  const amt = parseFloat(document.getElementById('pay-amt').value) || 0;
+  if (!pid) { toast('Select a party', 'error'); return; }
+  if (amt <= 0) { toast('Enter valid amount', 'error'); return; }
+  db.transactions.push({
+    id: tid(),
+    refNo: document.getElementById('pay-vno').value,
+    date: document.getElementById('pay-date').value,
+    partyId: pid,
+    type: 'PAYMENT',
+    amount: amt,
+    desc: document.getElementById('pay-desc').value,
+    cashAccount: document.getElementById('pay-cash').value
+  });
+  db.nextVouchers.PAY++;
+  save();
+  toast('✓ Payment posted');
+  showView('dashboard');
+}
+
+// ============ JOURNAL VOUCHER ============
+function initJournalVoucher() {
+  document.getElementById('jv-vno').value = 'JV-' + String(db.nextVouchers.JV).padStart(5, '0');
+  document.getElementById('jv-date').value = todayStr();
+  document.getElementById('jv-narr').value = '';
+  document.getElementById('jv-rows').innerHTML = '';
+  addJvRow();
+  addJvRow();
+}
+
+function addJvRow() {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:6px;';
+  row.innerHTML = `
+    <select class="inp inp-sm" style="width:60px;margin:0;">
+      <option value="Dr">Dr</option>
+      <option value="Cr">Cr</option>
+    </select>
+    <select class="inp inp-sm" style="flex:1;margin:0;">
+      ${db.parties.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+    </select>
+    <input type="number" placeholder="0.00" class="inp inp-sm" style="width:100px;margin:0;" oninput="calcJvTotal()">
+    <button onclick="this.parentElement.remove();calcJvTotal();" style="background:none;border:none;color:var(--danger);cursor:pointer;">×</button>
+  `;
+  document.getElementById('jv-rows').appendChild(row);
+}
+
+function calcJvTotal() {
+  let dr = 0, cr = 0;
+  document.querySelectorAll('#jv-rows > div').forEach(row => {
+    const side = row.querySelector('select').value;
+    const amt = parseFloat(row.querySelector('input[type=number]').value) || 0;
+    if (side === 'Dr') dr += amt;
+    else cr += amt;
+  });
+  document.getElementById('jv-dr-total').innerText = fmtN(dr);
+  document.getElementById('jv-cr-total').innerText = fmtN(cr);
+}
+
+function saveJournal() {
+  const narr = document.getElementById('jv-narr').value.trim();
+  if (!narr) { toast('Enter narration', 'error'); return; }
+  const entries = [];
+  document.querySelectorAll('#jv-rows > div').forEach(row => {
+    const side = row.querySelector('select').value;
+    const partyId = row.querySelectorAll('select')[1].value;
+    const amt = parseFloat(row.querySelector('input[type=number]').value) || 0;
+    if (amt > 0) entries.push({ side, partyId, amt });
+  });
+  if (entries.length < 2) { toast('Need at least 2 entries', 'error'); return; }
+  db.transactions.push({
+    id: tid(),
+    refNo: document.getElementById('jv-vno').value,
+    date: document.getElementById('jv-date').value,
+    type: 'JOURNAL',
+    amount: entries.filter(e => e.side === 'Dr').reduce((s, e) => s + e.amt, 0),
+    desc: narr,
+    entries
+  });
+  db.nextVouchers.JV++;
+  save();
+  toast('✓ Journal posted');
+  showView('dashboard');
+}
+
+// ============ LEDGERS ============
+function setLedgerFilter(f) {
+  ledgerFilter = f;
+  document.querySelectorAll('#view-ledgers .chip').forEach(c => c.classList.remove('active'));
+  document.querySelector(`#view-ledgers .chip[onclick="setLedgerFilter('${f}')"]`)?.classList.add('active');
+  renderLedgers();
+}
+
+function renderLedgers() {
+  const q = (document.getElementById('ledger-search')?.value || '').toLowerCase();
+  let list = db.parties.filter(p => p.type === 'Receivable' || p.type === 'Payable');
+  if (ledgerFilter !== 'all') list = list.filter(p => p.type === ledgerFilter);
+  list = list.filter(p => p.name.toLowerCase().includes(q));
+
+  const totalDR = list.reduce((s, p) => { const b = getPartyBal(p.id); return b > 0 ? s + b : s; }, 0);
+  const totalCR = list.reduce((s, p) => { const b = getPartyBal(p.id); return b < 0 ? s + Math.abs(b) : s; }, 0);
+
+  let html = `<div class="acct-band">
+    <div class="acct-band-item"><div class="acct-band-lbl">Receivable</div><div class="acct-band-val" style="color:var(--success);">${fmt(totalDR)}</div></div>
+    <div class="acct-band-item"><div class="acct-band-lbl">Payable</div><div class="acct-band-val" style="color:var(--danger);">${fmt(totalCR)}</div></div>
+    <div class="acct-band-item"><div class="acct-band-lbl">Net</div><div class="acct-band-val" style="color:${totalDR-totalCR>=0?'var(--success)':'var(--danger)'};">${fmt(totalDR-totalCR)}</div></div>
+  </div>`;
+
+  html += list.map(p => {
+    const bal = getPartyBal(p.id);
+    const color = bal > 0 ? 'var(--success)' : bal < 0 ? 'var(--danger)' : 'var(--text3)';
+    return `
+    <div class="ledger-card" onclick="openStatement('${p.id}')">
+      <div style="padding:14px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">${p.name}</div>
+          <div style="font-size:11px;color:var(--text3);">${p.code} · ${p.type}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:16px;font-weight:800;color:${color};">${fmt(Math.abs(bal))}</div>
+          <div style="font-size:9px;font-weight:700;color:${color};">${bal>0?'DR':bal<0?'CR':'-'}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<div style="text-align:center;padding:30px;color:var(--text3);">No parties found</div>';
+
+  document.getElementById('ledger-list').innerHTML = html;
+}
+
+function getPartyBal(pid) {
+  const p = db.parties.find(x => x.id === pid);
+  let ob = 0;
+  if (p && p.openingBal) {
+    ob = p.openingType === 'Dr' ? Number(p.openingBal) : -Number(p.openingBal);
+  }
+  const txBal = db.transactions.filter(t => t.partyId === pid).reduce((s, t) => {
+    if (t.type === 'JOURNAL') {
+      const entries = t.entries || [];
+      return s + entries.filter(e => e.partyId === pid).reduce((se, e) => {
+        return e.side === 'Dr' ? se + e.amt : se - e.amt;
+      }, 0);
+    }
+    return (t.type === 'SALE' || t.type === 'PAYMENT') ? s + t.amount : s - t.amount;
+  }, 0);
+  return ob + txBal;
+}
+
+// ============ ACCOUNTS MANAGER ============
+let currentPartyType = 'Receivable';
+let currentOBType = 'Dr';
+
+function initAccountsManager() {
+  document.getElementById('new-party-code').value = 'LCP' + String(db.nextPartyCode).padStart(5, '0');
+}
+
+function setPartyType(t) {
+  currentPartyType = t;
+  document.querySelectorAll('#view-accounts-manager .seg:first-of-type .seg-item').forEach((el, i) => {
+    el.classList.toggle('active', (i === 0 && t === 'Receivable') || (i === 1 && t === 'Payable'));
+  });
+}
+
+function setOBType(t) {
+  currentOBType = t;
+  document.querySelectorAll('#view-accounts-manager .seg:last-of-type .seg-item').forEach((el, i) => {
+    el.classList.toggle('active', (i === 0 && t === 'Dr') || (i === 1 && t === 'Cr'));
+  });
+}
+
+function addParty() {
+  const name = document.getElementById('new-party-name').value.trim();
+  if (!name) { toast('Enter name', 'error'); return; }
+  db.parties.push({
+    id: tid(),
+    code: document.getElementById('new-party-code').value,
+    name: name.toUpperCase(),
+    type: currentPartyType,
+    phone: document.getElementById('new-party-phone').value.trim(),
+    openingBal: Number(document.getElementById('new-party-ob').value) || 0,
+    openingType: currentOBType
+  });
+  db.nextPartyCode++;
+  save();
+  document.getElementById('new-party-name').value = '';
+  document.getElementById('new-party-ob').value = '';
+  document.getElementById('new-party-phone').value = '';
+  toast('✓ Party added');
+  initAccountsManager();
+}
+
+// ============ STOCK MANAGER ============
+function renderStockItems() {
+  const q = (document.getElementById('stock-search')?.value || '').toLowerCase();
+  const filtered = db.items.filter(i =>
+    (i.brand || '').toLowerCase().includes(q) ||
+    (i.desc || '').toLowerCase().includes(q) ||
+    (i.category || '').toLowerCase().includes(q)
+  );
+
+  document.getElementById('stock-list').innerHTML = filtered.map(i => `
+    <div class="ledger-card" style="cursor:default;">
+      <div style="padding:14px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">${String(i.code).padStart(5,'0')} - ${i.brand || 'Untitled'}</div>
+          <div style="font-size:11px;color:var(--text3);">${i.category} · ${i.desc || 'No description'}</div>
+          <div style="font-size:11px;margin-top:2px;">Cost: ${fmtN(i.cost)} | Retail: ${fmtN(i.retail)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:20px;font-weight:800;">${i.stock||0}</div>
+          <div style="font-size:9px;color:var(--text3);">Stock</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;padding:0 14px 10px;">
+        <button onclick="editStockItem('${i.id}')" class="btn btn-dark btn-xs">Edit</button>
+        <button onclick="adjustStockDialog('${i.id}')" class="btn btn-dark btn-xs">Adjust</button>
+        <button onclick="deleteStockItem('${i.id}')" class="btn btn-xs" style="background:var(--danger-tint);color:var(--danger);">Delete</button>
+      </div>
+    </div>
+  `).join('') || '<div style="text-align:center;padding:30px;color:var(--text3);">No items found</div>';
+}
+
+function openStockForm(id) {
+  editingItemId = id || null;
+  document.getElementById('stock-form-container').style.display = 'block';
+  document.getElementById('stock-form-title').innerText = id ? 'Edit Item' : 'Add New Item';
+  if (id) {
+    const i = db.items.find(x => x.id === id);
+    document.getElementById('stk-cat').value = i.category || '';
+    document.getElementById('stk-brand').value = i.brand || '';
+    document.getElementById('stk-code').value = String(i.code).padStart(5, '0');
+    document.getElementById('stk-desc').value = i.desc || '';
+    document.getElementById('stk-bfqty').value = i.stock || 0;
+    document.getElementById('stk-min').value = i.minQty || 0;
+    document.getElementById('stk-max').value = i.maxQty || 0;
+    document.getElementById('stk-cost').value = i.cost || 0;
+    document.getElementById('stk-retail').value = i.retail || 0;
+  } else {
+    document.getElementById('stk-cat').value = 'Mobile Phones';
+    document.getElementById('stk-brand').value = '';
+    document.getElementById('stk-code').value = String(db.nextItemCode).padStart(5, '0');
+    document.getElementById('stk-desc').value = '';
+    document.getElementById('stk-bfqty').value = 0;
+    document.getElementById('stk-min').value = 0;
+    document.getElementById('stk-max').value = 0;
+    document.getElementById('stk-cost').value = 0;
+    document.getElementById('stk-retail').value = 0;
+  }
+  window.scrollTo({ top: document.getElementById('stock-form-container').offsetTop - 100, behavior: 'smooth' });
+}
+
+function saveStockItem() {
+  const brand = document.getElementById('stk-brand').value.trim();
+  if (!brand) { toast('Enter brand/item name', 'error'); return; }
+  const data = {
+    category: document.getElementById('stk-cat').value.trim(),
+    brand: brand.toUpperCase(),
+    code: parseInt(document.getElementById('stk-code').value) || db.nextItemCode,
+    desc: document.getElementById('stk-desc').value.trim(),
+    stock: parseInt(document.getElementById('stk-bfqty').value) || 0,
+    minQty: parseInt(document.getElementById('stk-min').value) || 0,
+    maxQty: parseInt(document.getElementById('stk-max').value) || 0,
+    cost: parseFloat(document.getElementById('stk-cost').value) || 0,
+    retail: parseFloat(document.getElementById('stk-retail').value) || 0
+  };
+  if (editingItemId) {
+    const idx = db.items.findIndex(i => i.id === editingItemId);
+    db.items[idx] = { ...db.items[idx], ...data };
+  } else {
+    db.items.push({ id: tid(), ...data });
+    db.nextItemCode++;
+  }
+  save();
+  cancelStockForm();
+  renderStockItems();
+  toast('✓ Item saved');
+}
+
+function cancelStockForm() {
+  document.getElementById('stock-form-container').style.display = 'none';
+  editingItemId = null;
+}
+
+function editStockItem(id) { openStockForm(id); }
+
+function adjustStockDialog(id) {
+  const item = db.items.find(i => i.id === id);
+  const n = prompt('Adjust stock for ' + item.brand + ' (current: ' + item.stock + ')\nEnter new stock qty:', item.stock);
+  if (n !== null && n !== '') {
+    item.stock = Math.max(0, parseInt(n) || 0);
+    save();
+    renderStockItems();
+    toast('✓ Stock updated');
+  }
+}
+
+function deleteStockItem(id) {
+  if (confirm('Delete this item?')) {
+    db.items = db.items.filter(i => i.id !== id);
+    save();
+    renderStockItems();
+    toast('✓ Item deleted');
+  }
+}
+
+// ============ STOCK LEDGER ============
+function initStockLedger() {
+  const sel = document.getElementById('stock-ledger-select');
+  sel.innerHTML = '<option value="">- Select Item -</option>' +
+    db.items.map(i => `<option value="${i.id}">${String(i.code).padStart(5,'0')} - ${i.brand}</option>`).join('');
+  renderStockLedger();
+}
+
+function renderStockLedger() {
+  const id = document.getElementById('stock-ledger-select').value;
+  if (!id) {
+    document.getElementById('stock-ledger-content').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);">Select an item to view stock ledger</div>';
+    return;
+  }
+  const item = db.items.find(i => i.id === id);
+  if (!item) return;
+  const allTxs = db.transactions.filter(t => t.type === 'PURCHASE' || t.type === 'SALE').filter(t =>
+    (t.items || []).some(it => {
+      const match = it.desc.match(/^(\d+)/);
+      return match && parseInt(match[1]) === item.code;
+    })
+  ).sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  let bal = 0;
+  let html = `<div class="card-title">${item.brand} - Stock Movement</div>`;
+  html += `<div class="acct-band">
+    <div class="acct-band-item"><div class="acct-band-lbl">Current Stock</div><div class="acct-band-val">${item.stock||0}</div></div>
+    <div class="acct-band-item"><div class="acct-band-lbl">Cost</div><div class="acct-band-val">${fmtN(item.cost)}</div></div>
+    <div class="acct-band-item"><div class="acct-band-lbl">Value</div><div class="acct-band-val">${fmtN((item.stock||0)*item.cost)}</div></div>
+  </div>`;
+  html += `<table class="tbl"><thead><tr><th>Date</th><th>Ref</th><th>Description</th><th>In</th><th>Out</th><th>Bal</th></tr></thead><tbody>`;
+
+  allTxs.forEach(t => {
+    (t.items || []).forEach(it => {
+      const match = it.desc.match(/^(\d+)/);
+      if (match && parseInt(match[1]) === item.code) {
+        if (t.type === 'PURCHASE') { bal += it.qty; html += `<tr><td>${t.date}</td><td>${t.refNo}</td><td>${it.desc}</td><td style="color:var(--success);">${it.qty}</td><td>-</td><td style="font-weight:700;">${bal}</td></tr>`; }
+        else { bal -= it.qty; html += `<tr><td>${t.date}</td><td>${t.refNo}</td><td>${it.desc}</td><td>-</td><td style="color:var(--danger);">${it.qty}</td><td style="font-weight:700;">${bal}</td></tr>`; }
+      }
+    });
+  });
+  html += '</tbody></table>';
+  document.getElementById('stock-ledger-content').innerHTML = html || '<div style="padding:20px;text-align:center;color:var(--text3);">No transactions</div>';
+}
+
+// ============ STATEMENT ============
+function openStatement(pid) {
+  currentStmtId = pid;
+  const p = db.parties.find(x => x.id === pid);
+  if (!p) return;
+  document.getElementById('stmt-name').innerText = p.name;
+  document.getElementById('stmt-type').innerText = p.type;
+
+  const txs = db.transactions.filter(t => t.partyId === pid).sort((a, b) => new Date(a.date) - new Date(b.date));
+  let bal = 0;
+  let html = '';
+
+  if (p.openingBal && Number(p.openingBal) > 0) {
+    const obDr = p.openingType === 'Dr' ? Number(p.openingBal) : 0;
+    const obCr = p.openingType === 'Cr' ? Number(p.openingBal) : 0;
+    bal = obDr - obCr;
+    html += `<tr style="background:var(--primary-tint);"><td>-</td><td>OB</td><td>Opening Balance</td><td style="color:var(--success);">${obDr>0?fmtN(obDr):'-'}</td><td style="color:var(--danger);">${obCr>0?fmtN(obCr):'-'}</td><td style="font-weight:700;">${fmtN(bal)}</td></tr>`;
+  }
+
+  txs.forEach(t => {
+    const dr = (t.type === 'SALE' || t.type === 'PAYMENT') ? t.amount : 0;
+    const cr = (t.type === 'PURCHASE' || t.type === 'RECEIPT') ? t.amount : 0;
+    bal += (dr - cr);
+    html += `<tr>
+      <td>${t.date}</td><td>${t.refNo}</td><td>${t.desc||t.type}</td>
+      <td style="color:var(--success);">${dr>0?fmtN(dr):'-'}</td>
+      <td style="color:var(--danger);">${cr>0?fmtN(cr):'-'}</td>
+      <td style="font-weight:700;">${fmtN(bal)}</td>
+    </tr>`;
+  });
+
+  document.getElementById('stmt-body').innerHTML = html || '<tr><td colspan="6" style="text-align:center;padding:20px;">No transactions</td></tr>';
+  document.getElementById('stmt-bal').innerText = fmt(bal);
+  document.getElementById('stmt-bal').style.color = bal > 0 ? '#4ade80' : bal < 0 ? '#f87171' : '#fff';
+  showView('statement');
+}
+
+// ============ REPORTS ============
+function setRepTab(tab) {
+  repTab = tab;
+  document.querySelectorAll('#view-reports .seg-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`#view-reports .seg-item:nth-child(${tab==='pl'?1:tab==='tb'?2:3})`).classList.add('active');
+  document.querySelectorAll('.rep-panel').forEach(el => el.classList.add('hidden'));
+  document.getElementById('rep-'+tab).classList.remove('hidden');
+  renderReport(tab);
+}
+
+function renderReport(tab) {
+  const totalSales = db.transactions.filter(t => t.type === 'SALE').reduce((s, t) => s + t.amount, 0);
+  const totalPur = db.transactions.filter(t => t.type === 'PURCHASE').reduce((s, t) => s + t.amount, 0);
+  const totalRct = db.transactions.filter(t => t.type === 'RECEIPT').reduce((s, t) => s + t.amount, 0);
+  const totalPay = db.transactions.filter(t => t.type === 'PAYMENT').reduce((s, t) => s + t.amount, 0);
+
+  if (tab === 'pl') {
+    document.getElementById('rep-pl').innerHTML = `<div class="card">
+      <div class="card-title">Profit & Loss Statement</div>
+      <div class="tax-row"><span>Sales Revenue</span><span style="color:var(--success);font-weight:700;">${fmt(totalSales)}</span></div>
+      <div class="tax-row"><span>Purchases</span><span style="color:var(--danger);">${fmt(totalPur)}</span></div>
+      <div class="tax-row" style="font-weight:700;border-top:1px solid var(--border);padding-top:6px;"><span>Gross Profit</span><span style="color:${totalSales-totalPur>=0?'var(--success)':'var(--danger)'};">${fmt(totalSales-totalPur)}</span></div>
+      <div class="tax-row"><span>Receipts</span><span style="color:var(--primary);">${fmt(totalRct)}</span></div>
+      <div class="tax-row"><span>Payments</span><span style="color:var(--danger);">${fmt(totalPay)}</span></div>
+      <div class="tax-row" style="font-size:16px;font-weight:800;border-top:2px solid var(--border);padding-top:8px;"><span>NET PROFIT</span><span style="color:var(--success);">${fmt(totalSales-totalPur+totalRct-totalPay)}</span></div>
+    </div>`;
+  }
+  if (tab === 'tb') {
+    const parties = db.parties.filter(p => p.type === 'Receivable' || p.type === 'Payable');
+    document.getElementById('rep-tb').innerHTML = `<div class="card" style="padding:0;">
+      <div class="card-title" style="padding:16px;">Trial Balance</div>
+      <table class="tbl">
+        <thead><tr><th>Account</th><th>Code</th><th>Dr</th><th>Cr</th></tr></thead>
+        <tbody>${parties.map(p => {
+          const bal = getPartyBal(p.id);
+          return `<tr><td>${p.name}</td><td>${p.code}</td><td style="color:var(--success);">${bal>0?fmtN(bal):'-'}</td><td style="color:var(--danger);">${bal<0?fmtN(Math.abs(bal)):'-'}</td></tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+  if (tab === 'stock') {
+    document.getElementById('rep-stock').innerHTML = `<div class="card" style="padding:0;">
+      <div class="card-title" style="padding:16px;">Stock Report</div>
+      <table class="tbl">
+        <thead><tr><th>Code</th><th>Item</th><th>Category</th><th>Stock</th><th>Value</th></tr></thead>
+        <tbody>${db.items.map(i => `<tr><td>${String(i.code).padStart(5,'0')}</td><td>${i.brand}</td><td>${i.category}</td><td>${i.stock||0}</td><td>${fmtN((i.stock||0)*i.cost)}</td></tr>`).join('')||'<tr><td colspan="5">No items</td></tr>'}</tbody>
+      </table>
+    </div>`;
+  }
+}
+
+// ============ PDF GENERATOR ============
+function generatePDF(tx) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const p = db.parties.find(x => x.id === tx.partyId);
+  const cfg = db.config;
+  const label = tx.type === 'SALE' ? 'SALES INVOICE' : 'PURCHASE BILL';
+
+  // Header
+  doc.setFillColor(37, 99, 235);
+  doc.rect(0, 0, 210, 30, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+  doc.text(cfg.name, 14, 14);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7);
+  doc.text(cfg.address + ' | ' + cfg.phone + ' | ' + cfg.email, 14, 21);
+  doc.setFontSize(10);
+  doc.text(label, 170, 20, { align: 'right' });
+
+  // BILL TO
+  doc.setTextColor(0);
+  doc.setFontSize(8); doc.setFont('helvetica', 'bold');
+  doc.text('BILL TO:', 14, 40);
+  doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+  doc.text(p?.name || 'N/A', 14, 46);
+  if (p?.phone) { doc.setFontSize(8); doc.text(p.phone, 14, 52); }
+
+  // Meta
+  doc.setFontSize(8);
+  doc.text('Invoice No: ' + tx.refNo, 130, 40);
+  doc.text('Date: ' + tx.date, 130, 46);
+
+  // Items table
+  const rows = (tx.items || []).map(it => [it.desc, it.qty, fmtN(it.rate), fmtN(it.qty * it.rate)]);
+  doc.autoTable({
+    startY: 58,
+    head: [['Description', 'Qty', 'Unit Price', 'Total']],
+    body: rows,
+    theme: 'grid',
+    headStyles: { fillColor: [37, 99, 235], fontSize: 8 },
+    styles: { fontSize: 8 }
+  });
+
+  const y = doc.lastAutoTable.finalY + 8;
+  doc.setFontSize(9);
+  doc.text('Subtotal: ' + fmtN(tx.subtotal || tx.amount), 130, y);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+  doc.text('TOTAL: ' + cur() + ' ' + fmtN(tx.amount), 130, y + 10);
+
+  // Bank details & Terms
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7);
+  doc.setTextColor(100);
+  doc.text(cfg.bank || '', 14, y + 2);
+  doc.text('Terms: All sales final. Non-refundable.', 14, y + 20);
+  doc.text('Authorized Signature', 130, y + 28);
+
+  doc.save(tx.refNo + '.pdf');
+}
+
+function printLedgerPDF() {
+  if (!currentStmtId) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const p = db.parties.find(x => x.id === currentStmtId);
+  const txs = db.transactions.filter(t => t.partyId === currentStmtId).sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  doc.setFillColor(37, 99, 235);
+  doc.rect(0, 0, 210, 22, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(13); doc.text(db.config.name, 14, 12);
+  doc.setFontSize(7); doc.text('Detailed Ledger Statement', 14, 18);
+
+  doc.setTextColor(0);
+  doc.setFontSize(10); doc.text('Account: ' + p.name, 14, 32);
+  doc.text('Type: ' + p.type, 14, 38);
+
+  let bal = 0;
+  const rows = [];
+  if (p.openingBal && Number(p.openingBal) > 0) {
+    const obDr = p.openingType === 'Dr' ? Number(p.openingBal) : 0;
+    const obCr = p.openingType === 'Cr' ? Number(p.openingBal) : 0;
+    bal = obDr - obCr;
+    rows.push(['-', 'Opening Balance', '-', obDr > 0 ? fmtN(obDr) : '-', obCr > 0 ? fmtN(obCr) : '-', fmtN(bal)]);
+  }
+  txs.forEach(t => {
+    const dr = (t.type === 'SALE' || t.type === 'PAYMENT') ? t.amount : 0;
+    const cr = (t.type === 'PURCHASE' || t.type === 'RECEIPT') ? t.amount : 0;
+    bal += (dr - cr);
+    rows.push([t.date, t.refNo, t.desc || t.type, dr > 0 ? fmtN(dr) : '-', cr > 0 ? fmtN(cr) : '-', fmtN(bal)]);
+  });
+
+  doc.autoTable({
+    startY: 44,
+    head: [['Date', 'Ref', 'Narration', 'Debit', 'Credit', 'Balance']],
+    body: rows,
+    theme: 'grid',
+    headStyles: { fillColor: [37, 99, 235], fontSize: 7 },
+    styles: { fontSize: 7 }
+  });
+
+  doc.setFontSize(9);
+  doc.text('Closing Balance: ' + fmt(bal), 14, doc.lastAutoTable.finalY + 8);
+  doc.save('Ledger_' + p.name + '.pdf');
+}
+
+// ============ SETTINGS ============
+function loadSettings() {
+  document.getElementById('set-name').value = db.config.name;
+  document.getElementById('set-address').value = db.config.address;
+  document.getElementById('set-phone').value = db.config.phone;
+  document.getElementById('set-email').value = db.config.email;
+  document.getElementById('set-bank').value = db.config.bank;
+  document.getElementById('set-currency').value = db.config.currency;
+  document.getElementById('set-tax').value = db.config.defaultTax;
+}
+
+function saveSettings() {
+  db.config.name = document.getElementById('set-name').value;
+  db.config.address = document.getElementById('set-address').value;
+  db.config.phone = document.getElementById('set-phone').value;
+  db.config.email = document.getElementById('set-email').value;
+  db.config.bank = document.getElementById('set-bank').value;
+  db.config.currency = document.getElementById('set-currency').value || 'PKR';
+  db.config.defaultTax = Number(document.getElementById('set-tax').value) || 0;
+  save();
+  toast('✓ Settings saved');
+  showView('dashboard');
+}
+
+// ============ UTILS ============
+function loadPartySelect(id, type) {
+  const sorted = db.parties.filter(p => p.type === type).sort((a, b) => a.name.localeCompare(b.name));
+  document.getElementById(id).innerHTML = '<option value="">- Select -</option>' +
+    sorted.map(p => `<option value="${p.id}">${p.code} - ${p.name}</option>`).join('');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+  itemSelectCallback = null;
+}
+
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.innerText = msg;
+  el.style.background = type === 'error' ? 'var(--danger)' : 'var(--text)';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '2SMARTS_Backup_' + todayStr() + '.json';
+  a.click();
+  toast('✓ Backup saved');
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.parties && data.transactions) {
+        if (confirm('Replace all data?')) { db = data; save(); location.reload(); }
+      } else toast('Invalid file', 'error');
+    } catch { toast('Error reading file', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (confirm('Delete ALL data permanently?')) {
+    if (confirm('Are you sure?')) {
+      localStorage.removeItem('2SMARTS_ACC');
+      location.reload();
+    }
+  }
+}
+
+// Keyboard shortcut for item modal
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeModal('modal-item');
+  }
+});
+
+// ============ INIT ============
+initDashboard();
+updateTitleBar('MAIN MENU');
+</script>
+</body>
+</html>
